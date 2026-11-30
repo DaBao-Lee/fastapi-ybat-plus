@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ybat - YOLO 边界框标注工具</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link href="ybat.css" rel="stylesheet" />
+
+    <script src="canvas.min.js"></script>
+    <script src="jszip.min.js"></script>
+    <script src="filesaver.min.js"></script>
+
+    <script src="ybat.js"></script>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="left">
+        <form action="">
+          <label for="images">图片:</label>
+          <input
+            type="file"
+            id="images"
+            name="images[]"
+            accept="image/jpeg, image/png, image/webp"
+            multiple
+          />
+          <input
+            type="button"
+            name="appendImagesButton"
+            id="appendImagesButton"
+            value="追加图片"
+          />
+          <input
+            type="file"
+            id="appendImages"
+            name="appendImages[]"
+            accept="image/jpeg, image/png, image/webp"
+            multiple
+            hidden
+          />
+          <input
+            type="button"
+            name="cropImages"
+            id="cropImages"
+            value="裁剪保存"
+          />
+
+          <div class="video-file-row">
+            <label for="video">视频:</label>
+            <input
+              type="file"
+              id="video"
+              name="video"
+              accept=".mp4,.avi,.mov,.mkv,.webm"
+              disabled
+            />
+          </div>
+
+          <label for="imageSearch">搜索:</label>
+          <input type="text" id="imageSearch" name="imageSearch" />
+
+          <label for="imageIndex">当前图片:</label>
+          <input
+            type="number"
+            id="imageIndex"
+            name="imageIndex"
+            min="1"
+            value="0"
+          />
+          <span id="imageTotal">/ 0</span>
+          <input
+            type="button"
+            name="clearImages"
+            id="clearImages"
+            value="清空图片"
+          />
+          <input
+            type="button"
+            name="deleteImage"
+            id="deleteImage"
+            value="删除"
+          />
+
+          <div class="current-image-name-row">
+            <div id="currentImageName"></div>
+            <input
+              type="button"
+              id="copyImageName"
+              value="复制"
+              title="复制当前图片名称"
+            />
+          </div>
+
+          <label for="imageList"></label
+          ><select name="imageList" id="imageList" size="10" multiple></select>
+
+          <div id="imageInformation"></div>
+          <hr />
+
+          <label for="classes">类别:</label>
+          <span class="file-picker">
+            <input
+              type="file"
+              id="classes"
+              name="classes"
+              accept="text/plain"
+              class="file-picker-input"
+            />
+            <span class="file-picker-face">
+              <span class="file-picker-button">选择文件</span>
+              <span class="file-picker-name" id="classesFileName"
+                >未选择文件，默认加载coco_80_classes.txt</span
+              >
+            </span>
+          </span>
+          <label for="classList"></label
+          ><select name="classList" id="classList" size="10" multiple></select>
+
+          <div id="bboxInformation"></div>
+          <hr />
+
+          <label for="bboxes">标注框:</label>
+          <input
+            type="file"
+            id="bboxes"
+            name="bboxes[]"
+            accept="text/plain, application/zip"
+            disabled
+            multiple
+          />
+          <input
+            type="button"
+            name="restoreBboxes"
+            id="restoreBboxes"
+            value="恢复存档"
+            disabled
+          />
+          <input
+            type="button"
+            name="saveBboxes"
+            id="saveBboxes"
+            value="保存 YOLO"
+          />
+
+          <div id="voc">
+            <label for="vocFolder">VOC 文件夹:</label>
+            <input type="text" id="vocFolder" name="vocFolder" value="data" />
+            <input
+              type="button"
+              name="saveVocBboxes"
+              id="saveVocBboxes"
+              value="保存 VOC"
+            />
+            <input
+              type="button"
+              name="saveCocoBboxes"
+              id="saveCocoBboxes"
+              value="保存 COCO"
+            />
+          </div>
+          <div id="coco"></div>
+        </form>
+      </div>
+
+      <div class="right" id="right">
+        <canvas id="canvas"></canvas>
+        <canvas id="hiddenCanvas"></canvas>
+
+        <div class="video-controls" id="videoControls" hidden>
+          <input type="button" id="videoPrevFrame" value="上一帧" />
+          <input type="button" id="videoPlayToggle" value="播放" />
+          <input type="button" id="videoNextFrame" value="下一帧" />
+          <input type="number" id="videoFrameIndex" min="1" value="1" />
+          <span id="videoFrameTotal">/ 0</span>
+          <input type="button" id="videoJump" value="跳转" />
+        </div>
+      </div>
+    </div>
+
+    <div class="auto-label-panel" id="autoLabelPanel" hidden>
+      <div class="auto-label-header" id="autoLabelHeader">
+        <span class="auto-label-title">标注工具</span>
+        <input
+          type="button"
+          class="auto-label-toggle"
+          id="autoLabelToggle"
+          value="▾"
+        />
+      </div>
+
+      <div class="auto-label-tabs">
+        <input
+          type="button"
+          class="auto-label-tab is-active"
+          id="guideTab"
+          value="快捷键"
+        />
+        <input
+          type="button"
+          class="auto-label-tab"
+          id="deletedTab"
+          value="已删除"
+        />
+        <input
+          type="button"
+          class="auto-label-tab"
+          id="yoloTab"
+          value="YOLO"
+        />
+        <input
+          type="button"
+          class="auto-label-tab"
+          id="vlmTab"
+          value="视觉大模型"
+        />
+      </div>
+
+      <div class="auto-label-tab-body" id="guideTabBody">
+        <div class="auto-label-guide">
+          <ul>
+            <li>鼠标滚轮 - 缩放图像</li>
+            <li>鼠标右键 - 平移图像</li>
+            <li>左右方向键 - 切换图片</li>
+            <li>上下方向键 - 切换类别</li>
+            <li>选中框时上下方向键 - 更改其类别</li>
+            <li>Ctrl+Z - 撤销上一步标注改动</li>
+            <li>Ctrl+Shift+Z - 重做被撤销的改动</li>
+            <li>DELETE 键 - 删除选中框</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="auto-label-tab-body" id="deletedTabBody" hidden>
+        <div class="auto-label-guide">
+          <div id="deletedImageEmpty">暂无删除记录</div>
+          <div id="deletedImageHint" hidden>点击名称即可复制</div>
+          <ul id="deletedImageList"></ul>
+        </div>
+      </div>
+
+      <div class="auto-label-tab-body" id="yoloTabBody" hidden>
+        <div class="auto-label-controls" id="autoLabelControls">
+          <div class="auto-label-row">
+            <label for="weightsFile">权重:</label>
+            <span class="file-picker">
+              <input
+                type="file"
+                id="weightsFile"
+                accept=".pt,.onnx"
+                class="file-picker-input"
+              />
+              <span class="file-picker-face">
+                <span class="file-picker-button">选择文件</span>
+                <span class="file-picker-name" id="weightsFileName"
+                  >未选择权重</span
+                >
+              </span>
+            </span>
+          </div>
+
+          <div class="auto-label-row">
+            <select name="weightsSelect" id="weightsSelect"></select>
+            <input
+              type="button"
+              name="weightsRefresh"
+              id="weightsRefresh"
+              value="刷新"
+            />
+          </div>
+
+          <div
+            class="auto-label-row auto-label-row-inline"
+            id="autoLabelParamRow"
+          >
+            <label for="confidenceThreshold">置信度:</label>
+            <input
+              type="number"
+              id="confidenceThreshold"
+              name="confidenceThreshold"
+              min="0.05"
+              max="1"
+              step="0.05"
+              value="0.50"
+            />
+            <label for="imageSize">尺寸:</label>
+            <input
+              type="number"
+              id="imageSize"
+              name="imageSize"
+              min="32"
+              max="4096"
+              step="32"
+              value="640"
+            />
+            <label for="iouThreshold">IOU:</label>
+            <input
+              type="number"
+              id="iouThreshold"
+              name="iouThreshold"
+              min="0.05"
+              max="1"
+              step="0.05"
+              value="0.70"
+            />
+          </div>
+        </div>
+
+        <div
+          class="auto-label-group image-auto-label-group"
+          id="imageAutoLabelGroup"
+        >
+          <input
+            type="button"
+            name="autoLabelButton"
+            id="autoLabelButton"
+            value="自动标注当前图"
+            disabled
+          />
+          <input
+            type="button"
+            name="autoLabelAllButton"
+            id="autoLabelAllButton"
+            value="自动标注全部图片"
+            disabled
+          />
+        </div>
+
+        <div
+          class="auto-label-group video-auto-label-group"
+          id="videoAutoLabelGroup"
+          hidden
+        >
+          <input
+            type="button"
+            name="autoLabelFrameButton"
+            id="autoLabelFrameButton"
+            value="自动标注当前帧"
+            disabled
+          />
+
+          <div class="auto-label-row auto-label-row-inline auto-label-range">
+            <label for="videoRangeStart">范围:</label>
+            <input
+              type="number"
+              id="videoRangeStart"
+              name="videoRangeStart"
+              min="1"
+              value="1"
+            />
+            <label for="videoRangeEnd">-</label>
+            <input
+              type="number"
+              id="videoRangeEnd"
+              name="videoRangeEnd"
+              min="1"
+              value="1"
+            />
+          </div>
+
+          <input
+            type="button"
+            name="autoLabelRangeButton"
+            id="autoLabelRangeButton"
+            value="自动标注范围"
+            disabled
+          />
+          <input
+            type="button"
+            name="autoLabelVideoAllButton"
+            id="autoLabelVideoAllButton"
+            value="自动标注全部帧"
+            disabled
+          />
+        </div>
+      </div>
+
+      <div class="auto-label-tab-body" id="vlmTabBody" hidden>
+        <div class="auto-label-row">
+          <label for="vlmApiType">接口类型:</label>
+          <select id="vlmApiType">
+            <option value="llama">llama.cpp 本地</option>
+            <option value="openai">通用 OpenAI 兼容</option>
+          </select>
+        </div>
+
+        <div class="auto-label-row">
+          <label for="vlmBaseUrl">服务地址:</label>
+          <input type="text" id="vlmBaseUrl" value="http://127.0.0.1:8080" />
+          <select id="vlmBaseUrlPreset" hidden>
+            <option value="https://maas.qianwenaiapi.com/compatible-mode/v1">
+              千问百炼 maas.qianwenaiapi.com
+            </option>
+            <option value="https://api.deepseek.com">
+              深度求索 api.deepseek.com
+            </option>
+          </select>
+          <input
+            type="text"
+            id="vlmBaseUrlCustom"
+            placeholder="或直接输入服务地址（可空）"
+            hidden
+          />
+        </div>
+
+        <div class="auto-label-row">
+          <label for="vlmApiKey">API Key:</label>
+          <input type="password" id="vlmApiKey" placeholder="默认不填写" />
+        </div>
+
+        <div class="auto-label-row">
+          <label for="vlmModelSelect">模型:</label>
+          <div class="vlm-model-row">
+            <select id="vlmModelSelect">
+              <option value="">（不指定，用服务默认）</option>
+            </select>
+            <input type="button" id="vlmModelRefresh" value="刷新" />
+          </div>
+          <input
+            type="text"
+            id="vlmModelInput"
+            placeholder="或直接输入模型名（可空）"
+          />
+        </div>
+
+        <div class="auto-label-row auto-label-row-prompt">
+          <label for="vlmPromptFile">提示词:</label>
+          <span class="file-picker">
+            <input
+              type="file"
+              id="vlmPromptFile"
+              accept=".txt"
+              class="file-picker-input"
+            />
+            <span class="file-picker-face">
+              <span class="file-picker-button">选择文件</span>
+              <span class="file-picker-name" id="vlmPromptFileName"
+                >未上传，仅用系统提示词</span
+              >
+            </span>
+          </span>
+        </div>
+
+        <div class="auto-label-row auto-label-row-inline" id="vlmThinkingRow">
+          <label for="vlmEnableThinking">开启思考模式</label>
+          <input type="checkbox" id="vlmEnableThinking" />
+          <label for="vlmReasoningEffort" id="vlmReasoningEffortLabel" hidden
+            >强度:</label
+          >
+          <select id="vlmReasoningEffort" hidden>
+            <option value="low">low（低）</option>
+            <option value="high" selected>high（高）</option>
+            <option value="max">max（最高）</option>
+          </select>
+        </div>
+
+        <div class="auto-label-group" id="vlmImageAutoLabelGroup">
+          <input
+            type="button"
+            id="vlmAutoLabelButton"
+            value="自动标注当前图"
+            disabled
+          />
+          <input
+            type="button"
+            id="vlmAutoLabelAllButton"
+            value="自动标注全部图片"
+            disabled
+          />
+        </div>
+
+        <div class="auto-label-group" id="vlmVideoAutoLabelGroup" hidden>
+          <input
+            type="button"
+            id="vlmAutoLabelFrameButton"
+            value="自动标注当前帧"
+            disabled
+          />
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

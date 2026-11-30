@@ -1,0 +1,738 @@
+html,
+body {
+  /* 阻止触控板/鼠标横滑被浏览器解释为前进后退 */
+  overscroll-behavior: none;
+}
+
+body {
+  overflow: hidden;
+}
+
+form {
+  height: 100%;
+}
+
+hr {
+  width: 100%;
+  margin: 14px 0;
+}
+
+.container {
+  display: block;
+  position: absolute;
+  height: auto;
+  bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.column_wrap {
+  position: relative;
+}
+
+.left {
+  width: calc(30% - 10px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  height: auto;
+  display: block;
+  margin: 10px 0 10px 10px;
+}
+
+.right {
+  border-left: 1px solid gray;
+  margin: 10px 10px 10px calc(30% + 10px);
+  padding-left: 10px;
+  position: relative;
+}
+
+.video-controls {
+  position: absolute;
+  left: 20px;
+  bottom: 10px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #001f3f;
+  border-radius: 4px;
+}
+
+.video-controls[hidden] {
+  display: none;
+}
+
+#videoFrameIndex {
+  width: 70px;
+}
+
+#videoFrameTotal {
+  white-space: nowrap;
+}
+
+#images,
+#bboxes {
+  width: 175px;
+  margin-top: 10px;
+}
+
+/* 自定义文件选择外观：文件输入控件透明覆盖，文本由 face 显示 */
+.file-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+  /* 长提示在窄窗口下不越出左栏，超出时由名称 span 省略 */
+  max-width: 100%;
+}
+
+.file-picker-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.file-picker-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  min-width: 0;
+}
+
+.file-picker-button {
+  padding: 1px 6px;
+  border: 1px solid #767676;
+  border-radius: 2px;
+  background: #efefef;
+  font-size: 13.33px;
+  line-height: normal;
+  flex: none;
+}
+
+.file-picker-name {
+  max-width: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 文件输入控件是透明的，键盘聚焦时用按钮描边提示 */
+.file-picker:focus-within .file-picker-button {
+  outline: 2px solid #4d90fe;
+  outline-offset: 1px;
+}
+
+#video {
+  width: 175px;
+  margin-top: 6px;
+}
+
+/* 视频行独立成行，避免被「裁剪保存」的浮动挤到换行错位 */
+.video-file-row {
+  clear: both;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+#hiddenCanvas {
+  display: none;
+}
+
+#bboxes {
+  width: 150px;
+}
+
+#imageList,
+#classList {
+  width: 100%;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  height: 23%;
+}
+
+/* 矮窗口先收列表高度，保证左栏底部的保存按钮不被裁掉 */
+@media (max-height: 800px) {
+  #imageList,
+  #classList {
+    height: 19%;
+  }
+}
+
+/* 高窗口让两个列表多占一些，避免底部大片留白 */
+@media (min-height: 1000px) {
+  #imageList,
+  #classList {
+    height: 29%;
+  }
+}
+
+#saveClasses,
+#saveBboxes,
+#saveVocBboxes,
+#saveCocoBboxes,
+#restoreBboxes,
+#cropImages {
+  float: right;
+  margin-left: 10px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+#imageSearch {
+  margin-top: 14px;
+  width: 100px;
+}
+
+#imageIndex {
+  width: 40px;
+  margin-top: 14px;
+}
+
+#clearImages {
+  margin-left: 6px;
+}
+
+#imageInformation,
+#bboxInformation {
+  height: 20px;
+  width: 100%;
+}
+
+/* 名称行：复制按钮固定在右侧，名称占剩余宽度且不撑出左栏 */
+.current-image-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+#currentImageName {
+  /* 固定高度：长文件名出现横向滚动条时不再把下方面板顶下去 */
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  line-height: 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  user-select: text;
+  scrollbar-width: thin;
+}
+
+#copyImageName {
+  flex: none;
+}
+
+#voc {
+  margin-top: 14px;
+}
+
+#vocFolder {
+  width: 95px;
+}
+
+#saveVocBboxes,
+#saveCocoBboxes {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.auto-label-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  width: 300px;
+  padding: 10px;
+  border: 1px solid #001f3f;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+}
+
+.auto-label-panel[hidden] {
+  display: none;
+}
+
+.auto-label-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: move;
+  user-select: none;
+}
+
+.auto-label-title {
+  font-weight: bold;
+}
+
+.auto-label-toggle {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.auto-label-tabs {
+  display: flex;
+  margin-top: 8px;
+}
+
+.auto-label-tab {
+  flex: 1;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #001f3f;
+  background: #fff;
+  color: #001f3f;
+  cursor: pointer;
+}
+
+.auto-label-tab + .auto-label-tab {
+  margin-left: 4px;
+}
+
+.auto-label-tab.is-active {
+  background: #001f3f;
+  color: #fff;
+  font-weight: bold;
+}
+
+.auto-label-tab-body[hidden] {
+  display: none;
+}
+
+.auto-label-guide {
+  line-height: 1.6;
+}
+
+.auto-label-guide ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* 删除记录每项占一行，超长文件名用底部横向滚动条查看与复制；
+   删除很多张时列表自身竖向滚动，避免把面板撑高 */
+#deletedImageList {
+  padding-left: 16px;
+  max-height: 160px;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#deletedImageList li {
+  width: max-content;
+  min-width: 100%;
+  white-space: nowrap;
+  user-select: text;
+  cursor: pointer;
+}
+
+#deletedImageList li:hover {
+  color: #0074d9;
+  text-decoration: underline;
+}
+
+#vlmBaseUrl,
+#vlmApiKey,
+#vlmModelInput {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#vlmApiType {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#vlmThinkingRow[hidden],
+#vlmReasoningEffort[hidden],
+#vlmReasoningEffortLabel[hidden] {
+  display: none;
+}
+
+#vlmReasoningEffortLabel {
+  margin-left: 12px;
+}
+
+#vlmReasoningEffort {
+  flex: 1;
+  min-width: 0;
+}
+
+#vlmModelInput {
+  margin-top: 4px;
+}
+
+#vlmBaseUrlPreset,
+#vlmBaseUrlCustom {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#vlmBaseUrlCustom {
+  margin-top: 4px;
+}
+
+.vlm-model-row {
+  display: flex;
+  align-items: center;
+}
+
+#vlmModelSelect {
+  flex: 1;
+  min-width: 0;
+  margin-right: 6px;
+}
+
+#vlmModelRefresh {
+  flex: none;
+}
+
+#vlmAutoLabelButton {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#vlmAutoLabelAllButton,
+#vlmAutoLabelFrameButton {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.auto-label-row {
+  margin-top: 8px;
+}
+
+/* 面板内容行：首行与末行（按钮区）保持原间距，其余行加大 */
+#autoLabelControls > .auto-label-row:not(:first-child),
+#vlmTabBody > .auto-label-row:not(:first-child) {
+  margin-top: 12px;
+}
+
+.auto-label-row label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.auto-label-row-inline {
+  display: flex;
+  align-items: center;
+}
+
+.auto-label-row-inline label {
+  display: inline;
+  margin: 0 4px 0 0;
+  white-space: nowrap;
+}
+
+.auto-label-row-inline input {
+  width: 70px;
+  margin-right: 8px;
+}
+
+.auto-label-row-inline input:last-child {
+  margin-right: 0;
+}
+
+/* 置信度/尺寸/IOU 三个参数框平分剩余宽度，长度保持一致 */
+#autoLabelParamRow input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+/* 提示词行：标签与选择控件同排，文件名过长时省略 */
+.auto-label-row-prompt {
+  display: flex;
+  align-items: center;
+}
+
+.auto-label-row-prompt label {
+  flex: none;
+  display: inline;
+  margin: 0 4px 0 0;
+  white-space: nowrap;
+}
+
+.auto-label-row-prompt .file-picker {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.auto-label-row-prompt .file-picker-input {
+  width: 100%;
+  height: 100%;
+  margin-right: 0;
+}
+
+#vlmEnableThinking {
+  width: auto;
+  margin-right: 0;
+}
+
+#weightsFile {
+  width: 100%;
+}
+
+.auto-label-row .file-picker {
+  display: flex;
+  width: 100%;
+  margin-top: 0;
+}
+
+#weightsSelect {
+  width: 190px;
+  margin-right: 6px;
+}
+
+#autoLabelButton {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#autoLabelAllButton {
+  width: 100%;
+  margin-top: 6px;
+}
+
+#autoLabelFrameButton,
+#autoLabelRangeButton,
+#autoLabelVideoAllButton {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.auto-label-range {
+  margin-top: 8px;
+}
+
+.auto-label-range input:last-child {
+  margin-right: 0;
+}
+
+.auto-label-group[hidden] {
+  display: none;
+}
+
+.auto-label-panel.is-collapsed .auto-label-tabs,
+.auto-label-panel.is-collapsed .auto-label-tab-body > *:not(.auto-label-group) {
+  display: none;
+}
+
+/* 折叠时只保留当前图片/帧的标注按钮（按当前 tab 与图片/视频模式显隐） */
+.auto-label-panel.is-collapsed .auto-label-group[hidden] {
+  display: none;
+}
+
+.auto-label-panel.is-collapsed #autoLabelAllButton,
+.auto-label-panel.is-collapsed #vlmAutoLabelAllButton,
+.auto-label-panel.is-collapsed .auto-label-range,
+.auto-label-panel.is-collapsed #autoLabelRangeButton,
+.auto-label-panel.is-collapsed #autoLabelVideoAllButton {
+  display: none;
+}
+
+/* Bootstrap 5 风格的 toast 通知，替代 alert */
+.toast-container {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.is-show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.toast-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.toast-title {
+  flex: 1;
+  font-size: 13px;
+}
+
+.toast-close {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  color: #000;
+}
+
+.toast-body {
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-line;
+  word-break: break-word;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.toast-info .toast-header {
+  background: #e7f1ff;
+  color: #084298;
+}
+
+.toast-warning .toast-header {
+  background: #fff3cd;
+  color: #664d03;
+}
+
+.toast-success .toast-header {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.toast-error .toast-header {
+  background: #f8d7da;
+  color: #842029;
+}
+
+/* Bootstrap 5 风格的确认弹窗，替代 confirm */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 420px;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.modal-title {
+  font-size: 15px;
+}
+
+.modal-close {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: #000;
+}
+
+.modal-body {
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+  word-break: break-word;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #dee2e6;
+}
+
+.modal-footer .btn {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #0d6efd;
+  border-color: #0d6efd;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #0b5ed7;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  border-color: #6c757d;
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: #5c636a;
+}
