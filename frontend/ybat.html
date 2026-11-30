@@ -14,7 +14,7 @@
     <script src="ybat.js"></script>
   </head>
   <body>
-    <div class="container" id="container">
+    <div class="container">
       <div class="left">
         <form action="">
           <label for="images">图片:</label>
@@ -39,13 +39,6 @@
             multiple
             hidden
           />
-          <input
-            type="button"
-            name="cropImages"
-            id="cropImages"
-            value="裁剪保存"
-          />
-
           <div class="video-file-row">
             <label for="video">视频:</label>
             <input
@@ -82,18 +75,9 @@
             value="删除"
           />
 
-          <div class="current-image-name-row">
-            <div id="currentImageName"></div>
-            <input
-              type="button"
-              id="copyImageName"
-              value="复制"
-              title="复制当前图片名称"
-            />
-          </div>
+          <div id="currentImageName"></div>
 
-          <label for="imageList"></label
-          ><select name="imageList" id="imageList" size="10" multiple></select>
+          <select name="imageList" id="imageList" size="10" multiple></select>
 
           <div id="imageInformation"></div>
           <hr />
@@ -114,8 +98,7 @@
               >
             </span>
           </span>
-          <label for="classList"></label
-          ><select name="classList" id="classList" size="10" multiple></select>
+          <select name="classList" id="classList" size="10" multiple></select>
 
           <div id="bboxInformation"></div>
           <hr />
@@ -129,43 +112,23 @@
             disabled
             multiple
           />
-          <input
-            type="button"
-            name="restoreBboxes"
-            id="restoreBboxes"
-            value="恢复存档"
-            disabled
-          />
-          <input
-            type="button"
-            name="saveBboxes"
-            id="saveBboxes"
-            value="保存 YOLO"
-          />
-
-          <div id="voc">
-            <label for="vocFolder">VOC 文件夹:</label>
-            <input type="text" id="vocFolder" name="vocFolder" value="data" />
+          <div class="save-yolo-row">
+            <label class="save-with-image" for="saveImageWithLabel">
+              <input type="checkbox" id="saveImageWithLabel" checked />
+              同时保存图片
+            </label>
             <input
               type="button"
-              name="saveVocBboxes"
-              id="saveVocBboxes"
-              value="保存 VOC"
-            />
-            <input
-              type="button"
-              name="saveCocoBboxes"
-              id="saveCocoBboxes"
-              value="保存 COCO"
+              name="saveBboxes"
+              id="saveBboxes"
+              value="保存 YOLO"
             />
           </div>
-          <div id="coco"></div>
         </form>
       </div>
 
       <div class="right" id="right">
         <canvas id="canvas"></canvas>
-        <canvas id="hiddenCanvas"></canvas>
 
         <div class="video-controls" id="videoControls" hidden>
           <input type="button" id="videoPrevFrame" value="上一帧" />
@@ -233,7 +196,6 @@
 
       <div class="auto-label-tab-body" id="deletedTabBody" hidden>
         <div class="auto-label-guide">
-          <div id="deletedImageEmpty">暂无删除记录</div>
           <div id="deletedImageHint" hidden>点击名称即可复制</div>
           <ul id="deletedImageList"></ul>
         </div>
@@ -444,9 +406,7 @@
         <div class="auto-label-row auto-label-row-inline" id="vlmThinkingRow">
           <label for="vlmEnableThinking">开启思考模式</label>
           <input type="checkbox" id="vlmEnableThinking" />
-          <label for="vlmReasoningEffort" id="vlmReasoningEffortLabel" hidden
-            >强度:</label
-          >
+          <label for="vlmReasoningEffort" id="vlmReasoningEffortLabel" hidden>强度:</label>
           <select id="vlmReasoningEffort" hidden>
             <option value="low">low（低）</option>
             <option value="high" selected>high（高）</option>

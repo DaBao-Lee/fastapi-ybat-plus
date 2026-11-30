@@ -3,7 +3,6 @@
     "use strict"
 
     // 参数配置
-    const saveInterval = 60 // 标注自动存档间隔（秒）
     const fontBaseSize = 30 // 文字基准字号（像素）
     const fontColor = "#001f3f" // 普通框文字颜色
     const borderColor = "#001f3f" // 普通框边框颜色
@@ -291,45 +290,6 @@
         event.returnValue = ""
     })
 
-    const isSupported = () => {
-        try {
-            const key = "__some_random_key_1234%(*^()^)___"
-
-            localStorage.setItem(key, key)
-            localStorage.removeItem(key)
-
-            return true
-        } catch (e) {
-            return false
-        }
-    }
-
-    // 每 saveInterval 秒把标注写入 localStorage，视频帧标注不参与以免超限
-    if (isSupported() === true) {
-        setInterval(() => {
-            const imageBboxes = {}
-
-            for (let imageName in bboxes) {
-                if (imageName.indexOf("#") === -1) {
-                    imageBboxes[imageName] = bboxes[imageName]
-                }
-            }
-
-            try {
-                if (Object.keys(imageBboxes).length > 0) {
-                    localStorage.setItem("bboxes", JSON.stringify(imageBboxes))
-                } else {
-                    // 标注清空后同步清掉旧存档，避免「恢复存档」找回已删的框
-                    localStorage.removeItem("bboxes")
-                }
-            } catch (error) {
-                // 配额不足时放弃本次存档
-            }
-        }, saveInterval * 1000)
-    } else {
-        showToast("当前浏览器不支持恢复存档功能。如需要，请改用 Chrome 或 Firefox。")
-    }
-
     // 页面就绪后启动全部监听
     document.onreadystatechange = () => {
         if (document.readyState === "complete") {
@@ -344,13 +304,9 @@
             listenClassSelect()
             listenBboxLoad()
             listenBboxSave()
-            listenBboxVocSave()
-            listenBboxCocoSave()
-            listenBboxRestore()
             listenKeyboard()
             listenImageSearch()
             listenImageIndexChange()
-            listenImageCrop()
             listenVideoLoad()
             listenAutoLabelPanel()
             enableAutoLabelPanelIfAvailable()
@@ -385,8 +341,6 @@
         context.fillText("注意:", zoomX(20), zoomY(300))
         context.fillText("1: 先加载图片和类别，才能加载标注。", zoomX(20), zoomY(350))
         context.fillText("2: 追加图片不清空标注；加载标注文件会替换现有标注。", zoomX(20), zoomY(400))
-        context.fillText("3: 裁剪保存 - 已加载图片的全部框抠出打包 crops.zip。", zoomX(20), zoomY(450))
-        context.fillText("4: 恢复存档 - 读回 60 秒自动存档（浏览器本地），覆盖当前标注。", zoomX(20), zoomY(500))
     }
 
     const drawNewBbox = (context) => {
@@ -475,7 +429,9 @@
         const x2 = x + width
         const y2 = y + height
 
-        document.getElementById("bboxInformation").innerHTML = `${roundBboxValue(width)}x${roundBboxValue(height)} (${roundBboxValue(x)}, ${roundBboxValue(y)}) (${roundBboxValue(x2)}, ${roundBboxValue(y2)})`
+        document.getElementById("bboxInformation").innerHTML = `${roundBboxValue(width)}x${roundBboxValue(height)} `
+            + `(${roundBboxValue(x)}, ${roundBboxValue(y)}) `
+            + `(${roundBboxValue(x2)}, ${roundBboxValue(y2)})`
     }
 
     const setFontStyles = (context, marked) => {
@@ -898,7 +854,7 @@
         for (let i = 0; i < newImageNames.length; i++) {
             const imageName = newImageNames[i]
 
-            // index 即列表位置，搜索跳转与 COCO id 依赖它
+            // index 即列表位置，搜索跳转依赖它
             images[imageName] = {
                 meta: candidates.get(imageName),
                 index: imageList.options.length
@@ -939,7 +895,6 @@
 
             if (Object.keys(classes).length > 0) {
                 document.getElementById("bboxes").disabled = false
-                document.getElementById("restoreBboxes").disabled = false
             }
         }
 
@@ -1069,7 +1024,6 @@
             setCurrentImageName(null)
             document.getElementById("bboxInformation").innerHTML = ""
             document.getElementById("bboxes").disabled = true
-            document.getElementById("restoreBboxes").disabled = true
             updateAutoLabelButtonState()
             updateVlmAutoLabelButtons()
         }
@@ -1121,7 +1075,6 @@
     // 刷新「已删除」页签里的图片名单
     const renderDeletedImageList = () => {
         const list = document.getElementById("deletedImageList")
-        const empty = document.getElementById("deletedImageEmpty")
         const hint = document.getElementById("deletedImageHint")
         // 列表增删会改变面板高度，记录当前底边以便继续向上生长
         const panel = document.getElementById("autoLabelPanel")
@@ -1137,7 +1090,6 @@
             list.appendChild(item)
         }
 
-        empty.hidden = deletedImageNames.length > 0
         hint.hidden = deletedImageNames.length === 0
         clampAutoLabelPanel(bottom)
     }
@@ -1203,7 +1155,6 @@
             document.getElementById("imageInformation").innerHTML = ""
             document.getElementById("bboxInformation").innerHTML = ""
             document.getElementById("bboxes").disabled = true
-            document.getElementById("restoreBboxes").disabled = true
             updateImageIndexInfo()
             updateAutoLabelButtonState()
             updateVlmAutoLabelButtons()
@@ -1232,9 +1183,9 @@
         })
     }
 
-    // 名称复制入口：当前图片名称按钮 +「已删除」列表点击
+    // 名称点击复制：当前图片名称 +「已删除」列表
     const listenImageNameCopy = () => {
-        document.getElementById("copyImageName").addEventListener("click", () => {
+        document.getElementById("currentImageName").addEventListener("click", () => {
             copyTextToClipboard(document.getElementById("currentImageName").textContent)
         })
 
@@ -1387,7 +1338,6 @@
 
             if (Object.keys(images).length > 0) {
                 document.getElementById("bboxes").disabled = false
-                document.getElementById("restoreBboxes").disabled = false
             }
         }
     }
@@ -1592,15 +1542,6 @@
         redoStack = []
         currentBbox = null
         document.body.style.cursor = "default"
-
-        // 图片标注的自动存档同步删掉，避免「恢复」把已丢弃的标注找回来
-        if (isVideoFrame === false) {
-            try {
-                localStorage.removeItem("bboxes")
-            } catch (error) {
-                // 隐私模式下 localStorage 不可用时忽略
-            }
-        }
     }
 
     const storeBbox = (filename, text) => {
@@ -1775,6 +1716,18 @@
         return { x: x, y: y, width: endX - x, height: endY - y }
     }
 
+    const hasAnyBbox = () => {
+        for (let imageName in bboxes) {
+            for (let className in bboxes[imageName]) {
+                if (bboxes[imageName][className].length > 0) {
+                    return true
+                }
+            }
+        }
+
+        return false
+    }
+
     const listenBboxSave = () => {
         document.getElementById("saveBboxes").addEventListener("click", () => {
             if (currentVideo !== null) {
@@ -1783,6 +1736,13 @@
                 return
             }
 
+            if (!hasAnyBbox()) {
+                showToast("还没有标注，无法保存 YOLO 标注", "warning")
+
+                return
+            }
+
+            const withImages = document.getElementById("saveImageWithLabel").checked
             const zip = new JSZip()
 
             for (let imageName in bboxes) {
@@ -1816,203 +1776,22 @@
                     }
                 }
 
+                // 同时保存图片时只保留有标签的图片，无标签的连图片一起丢弃
+                if (withImages && result.length === 0) {
+                    continue
+                }
+
                 zip.file(name.join("."), result.join("\n"))
+
+                if (withImages) {
+                    zip.file(imageName, image.meta)
+                }
             }
 
             zip.generateAsync({ type: "blob" })
                 .then((blob) => {
                     saveAs(blob, "bboxes_yolo.zip")
                 })
-        })
-    }
-
-    const listenBboxVocSave = () => {
-        document.getElementById("saveVocBboxes").addEventListener("click", () => {
-            const folderPath = document.getElementById("vocFolder").value
-
-            const zip = new JSZip()
-
-            for (let imageName in bboxes) {
-                const image = images[imageName]
-
-                if (typeof image === "undefined") {
-                    continue
-                }
-
-                const name = imageName.split(".")
-
-                name[name.length - 1] = "xml"
-
-                const result = [
-                    "<?xml version=\"1.0\"?>",
-                    "<annotation>",
-                    `<folder>${folderPath}</folder>`,
-                    `<filename>${imageName}</filename>`,
-                    "<path/>",
-                    "<source>",
-                    "<database>Unknown</database>",
-                    "</source>",
-                    "<size>",
-                    `<width>${image.width}</width>`,
-                    `<height>${image.height}</height>`,
-                    "<depth>3</depth>",
-                    "</size>",
-                    "<segmented>0</segmented>"
-                ]
-
-                for (let className in bboxes[imageName]) {
-                    for (let i = 0; i < bboxes[imageName][className].length; i++) {
-                        const bbox = clampBbox(bboxes[imageName][className][i], image.width, image.height)
-
-                        if (bbox === null) {
-                            continue
-                        }
-
-                        result.push("<object>")
-                        result.push(`<name>${className}</name>`)
-                        result.push("<pose>Unspecified</pose>")
-                        result.push("<truncated>0</truncated>")
-                        result.push("<occluded>0</occluded>")
-                        result.push("<difficult>0</difficult>")
-
-                        result.push("<bndbox>")
-                        result.push(`<xmin>${bbox.x}</xmin>`)
-                        result.push(`<ymin>${bbox.y}</ymin>`)
-                        result.push(`<xmax>${bbox.x + bbox.width}</xmax>`)
-                        result.push(`<ymax>${bbox.y + bbox.height}</ymax>`)
-                        result.push("</bndbox>")
-
-                        result.push("</object>")
-                    }
-                }
-
-                result.push("</annotation>")
-
-                if (result.length > 15) {
-                    zip.file(name.join("."), result.join("\n"))
-                }
-            }
-
-            zip.generateAsync({ type: "blob" })
-                .then((blob) => {
-                    saveAs(blob, "bboxes_voc.zip")
-                })
-        })
-    }
-
-    const listenBboxCocoSave = () => {
-        document.getElementById("saveCocoBboxes").addEventListener("click", () => {
-            const zip = new JSZip()
-
-            const result = {
-                images: [],
-                type: "instances",
-                annotations: [],
-                categories: []
-            }
-
-            for (let className in classes) {
-                result.categories.push({
-                    supercategory: "none",
-                    id: classes[className] + 1,
-                    name: className
-                })
-            }
-
-            for (let imageName in images) {
-                result.images.push({
-                    id: images[imageName].index + 1,
-                    file_name: imageName, //eslint-disable-line camelcase
-                    width: images[imageName].width,
-                    height: images[imageName].height
-                })
-            }
-
-            let id = 0
-
-            for (let imageName in bboxes) {
-                const image = images[imageName]
-
-                if (typeof image === "undefined") {
-                    continue
-                }
-
-                for (let className in bboxes[imageName]) {
-                    for (let i = 0; i < bboxes[imageName][className].length; i++) {
-                        const bbox = clampBbox(bboxes[imageName][className][i], image.width, image.height)
-
-                        if (bbox === null) {
-                            continue
-                        }
-
-                        const segmentation = [
-                            bbox.x, bbox.y,
-                            bbox.x, bbox.y + bbox.height,
-                            bbox.x + bbox.width, bbox.y + bbox.height,
-                            bbox.x + bbox.width, bbox.y
-                        ]
-
-                        result.annotations.push({
-                            segmentation: segmentation,
-                            area: bbox.width * bbox.height,
-                            iscrowd: 0,
-                            ignore: 0,
-                            image_id: image.index + 1, //eslint-disable-line camelcase
-                            bbox: [bbox.x, bbox.y, bbox.width, bbox.height],
-                            category_id: classes[className] + 1, //eslint-disable-line camelcase
-                            id: ++id
-                        })
-                    }
-                }
-
-                zip.file("coco.json", JSON.stringify(result))
-            }
-
-            zip.generateAsync({ type: "blob" })
-                .then((blob) => {
-                    saveAs(blob, "bboxes_coco.zip")
-                })
-        })
-    }
-
-    // 恢复自动存档前要求确认并压撤销快照，误点或恢复错了还能 Ctrl+Z 找回
-    const listenBboxRestore = () => {
-        document.getElementById("restoreBboxes").addEventListener("click", () => {
-            const item = localStorage.getItem("bboxes")
-
-            if (item === null) {
-                showToast("没有可恢复的自动存档")
-
-                return
-            }
-
-            let savedBboxes = null
-
-            try {
-                savedBboxes = JSON.parse(item)
-            } catch (error) {
-                showToast("自动存档已损坏，无法恢复", "error")
-
-                return
-            }
-
-            if (JSON.stringify(savedBboxes) === JSON.stringify(bboxes)) {
-                showToast("当前标注与自动存档一致，无需恢复")
-
-                return
-            }
-
-            confirmDialog(`恢复存档会覆盖当前所有标注（存档含 ${Object.keys(savedBboxes).length} 张图），确定继续吗？`, {
-                title: "恢复存档"
-            }).then((isConfirmed) => {
-                if (isConfirmed === false) {
-                    return
-                }
-
-                pushBboxSnapshot()
-                bboxes = savedBboxes
-                showToast("已从自动存档恢复标注")
-            })
         })
     }
 
@@ -2143,7 +1922,10 @@
 
             if (key === 90 && (event.ctrlKey === true || event.metaKey === true)) {
                 const active = document.activeElement
-                const isTyping = active !== null && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")
+                const isTyping = active !== null
+                    && (active.tagName === "INPUT"
+                        || active.tagName === "TEXTAREA"
+                        || active.tagName === "SELECT")
 
                 if (isTyping === false) {
                     if (event.shiftKey === true) {
@@ -2331,115 +2113,6 @@
     const listenImageIndexChange = () => {
         document.getElementById("imageIndex").addEventListener("change", (event) => {
             jumpToImage(parseInt(event.target.value, 10))
-        })
-    }
-
-    const listenImageCrop = () => {
-        document.getElementById("cropImages").addEventListener("click", () => {
-            if (isImageEditingBlocked() === true) {
-                return
-            }
-
-            const zip = new JSZip()
-            let boxCount = 0
-
-            for (let imageName in bboxes) {
-                if (typeof images[imageName] === "undefined") {
-                    continue
-                }
-
-                for (let className in bboxes[imageName]) {
-                    boxCount += bboxes[imageName][className].length
-                }
-            }
-
-            if (boxCount === 0) {
-                showToast("当前没有可裁剪的标注框")
-
-                return
-            }
-
-            let remaining = boxCount
-
-            // 图片解码或编码失败也要递减，否则光标不恢复、zip 永远不会生成
-            const finishOne = () => {
-                if (--remaining !== 0) {
-                    return
-                }
-
-                document.body.style.cursor = "default"
-
-                zip.generateAsync({ type: "blob" })
-                    .then((blob) => {
-                        saveAs(blob, "crops.zip")
-                    })
-            }
-
-            document.body.style.cursor = "wait"
-
-            for (let imageName in bboxes) {
-                const image = images[imageName]
-
-                if (typeof image === "undefined") {
-                    continue
-                }
-
-                for (let className in bboxes[imageName]) {
-                    for (let i = 0; i < bboxes[imageName][className].length; i++) {
-                        const bbox = bboxes[imageName][className][i]
-
-                        const reader = new FileReader()
-
-                        reader.addEventListener("error", finishOne)
-
-                        reader.addEventListener("load", () => {
-                            const dataUrl = reader.result
-                            const imageObject = new Image()
-
-                            imageObject.addEventListener("error", finishOne)
-
-                            imageObject.addEventListener("load", () => {
-                                const temporaryCanvas = document.createElement("canvas")
-
-                                temporaryCanvas.style.display = "none"
-                                temporaryCanvas.width = bbox.width
-                                temporaryCanvas.height = bbox.height
-
-                                temporaryCanvas.getContext("2d").drawImage(
-                                    imageObject,
-                                    bbox.x,
-                                    bbox.y,
-                                    bbox.width,
-                                    bbox.height,
-                                    0,
-                                    0,
-                                    bbox.width,
-                                    bbox.height
-                                )
-
-                                temporaryCanvas.toBlob((blob) => {
-                                    if (blob === null) {
-                                        finishOne()
-
-                                        return
-                                    }
-
-                                    const imageNameParts = imageName.split(".")
-
-                                    imageNameParts[imageNameParts.length - 2] += `-${className}-${i}`
-
-                                    zip.file(imageNameParts.join("."), blob)
-                                    finishOne()
-                                }, image.meta.type)
-                            })
-
-                            imageObject.src = dataUrl
-                        })
-
-                        reader.readAsDataURL(image.meta)
-                    }
-                }
-            }
         })
     }
 
@@ -3318,9 +2991,6 @@
         document.getElementById("vlmVideoAutoLabelGroup").hidden = false
         document.getElementById("vlmImageAutoLabelGroup").hidden = true
         document.getElementById("saveBboxes").value = "导出视频标注"
-        document.getElementById("saveVocBboxes").disabled = true
-        document.getElementById("saveCocoBboxes").disabled = true
-        document.getElementById("cropImages").disabled = true
 
         const rangeStart = document.getElementById("videoRangeStart")
         const rangeEnd = document.getElementById("videoRangeEnd")
@@ -3371,9 +3041,6 @@
         document.getElementById("vlmVideoAutoLabelGroup").hidden = true
         document.getElementById("vlmImageAutoLabelGroup").hidden = false
         document.getElementById("saveBboxes").value = "保存 YOLO"
-        document.getElementById("saveVocBboxes").disabled = false
-        document.getElementById("saveCocoBboxes").disabled = false
-        document.getElementById("cropImages").disabled = false
         updateVideoAutoLabelButtons()
     }
 
@@ -3856,7 +3523,12 @@
         const panel = document.getElementById("autoLabelPanel")
         const rect = panel.getBoundingClientRect()
         const tabs = { guide: "guideTab", deleted: "deletedTab", yolo: "yoloTab", vlm: "vlmTab" }
-        const bodies = { guide: "guideTabBody", deleted: "deletedTabBody", yolo: "yoloTabBody", vlm: "vlmTabBody" }
+        const bodies = {
+            guide: "guideTabBody",
+            deleted: "deletedTabBody",
+            yolo: "yoloTabBody",
+            vlm: "vlmTabBody"
+        }
 
         for (let name in tabs) {
             document.getElementById(tabs[name]).classList.toggle("is-active", name === tabName)

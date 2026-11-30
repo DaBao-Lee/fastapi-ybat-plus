@@ -27,10 +27,6 @@ hr {
   right: 0;
 }
 
-.column_wrap {
-  position: relative;
-}
-
 .left {
   width: calc(30% - 10px);
   position: absolute;
@@ -40,6 +36,10 @@ hr {
   height: auto;
   display: block;
   margin: 10px 0 10px 10px;
+  /* 窗口变矮（如打开开发者工具）时左栏自身滚动，底部保存区不被裁掉 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
 }
 
 .right {
@@ -79,6 +79,22 @@ hr {
 #bboxes {
   width: 175px;
   margin-top: 10px;
+}
+
+/* 保存 YOLO 与「同时保存图片」勾选保持在同一行 */
+.save-yolo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 12px;
+}
+
+.save-with-image {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 /* 自定义文件选择外观：文件输入控件透明覆盖，文本由 face 显示 */
@@ -121,7 +137,6 @@ hr {
 }
 
 .file-picker-name {
-  max-width: auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -139,15 +154,10 @@ hr {
   margin-top: 6px;
 }
 
-/* 视频行独立成行，避免被「裁剪保存」的浮动挤到换行错位 */
+/* 视频行单独占一行，与上方文件选择保持间距 */
 .video-file-row {
-  clear: both;
   margin-top: 8px;
   margin-bottom: 8px;
-}
-
-#hiddenCanvas {
-  display: none;
 }
 
 #bboxes {
@@ -178,18 +188,6 @@ hr {
   }
 }
 
-#saveClasses,
-#saveBboxes,
-#saveVocBboxes,
-#saveCocoBboxes,
-#restoreBboxes,
-#cropImages {
-  float: right;
-  margin-left: 10px;
-  margin-top: 12px;
-  margin-bottom: 12px;
-}
-
 #imageSearch {
   margin-top: 14px;
   width: 100px;
@@ -206,48 +204,32 @@ hr {
 
 #imageInformation,
 #bboxInformation {
-  height: 20px;
+  height: 22px;
   width: 100%;
 }
 
-/* 名称行：复制按钮固定在右侧，名称占剩余宽度且不撑出左栏 */
-.current-image-name-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  margin-top: 8px;
+#saveBboxes{
+  width: 60%;
+  height: 30px;
 }
 
+#deleteImage{
+  margin-left: 6px;
+}
+
+/* 当前图片名称：点击整块名称复制，长名横向滚动 */
 #currentImageName {
   /* 固定高度：长文件名出现横向滚动条时不再把下方面板顶下去 */
-  flex: 1;
-  min-width: 0;
-  height: 34px;
+  width: 100%;
+  height: 22px;
+  margin-top: 14px;
   line-height: 22px;
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
   user-select: text;
   scrollbar-width: thin;
-}
-
-#copyImageName {
-  flex: none;
-}
-
-#voc {
-  margin-top: 14px;
-}
-
-#vocFolder {
-  width: 95px;
-}
-
-#saveVocBboxes,
-#saveCocoBboxes {
-  margin-top: 0;
-  margin-bottom: 0;
+  cursor: pointer;
 }
 
 .auto-label-panel {
@@ -337,6 +319,15 @@ hr {
   overflow-x: auto;
   overflow-y: auto;
   scrollbar-width: thin;
+}
+
+/* 没有删除记录时不占高度 */
+#deletedImageList:empty {
+  margin: 0;
+}
+
+#deletedImageHint {
+  margin-top: 6px;
 }
 
 #deletedImageList li {
