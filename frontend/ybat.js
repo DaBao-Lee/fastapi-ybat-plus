@@ -1475,6 +1475,7 @@
 
     const listenBboxLoad = () => {
         const bboxesElement = document.getElementById("bboxes")
+        const bboxesFileName = document.getElementById("bboxesFileName")
 
         bboxesElement.addEventListener("click", () => {
             bboxesElement.value = null
@@ -1484,6 +1485,7 @@
             const files = event.target.files
 
             if (files.length > 0) {
+                bboxesFileName.textContent = files.length === 1 ? files[0].name : `${files.length} 个文件`
                 resetBboxes()
 
                 for (let i = 0; i < files.length; i++) {
@@ -1516,6 +1518,68 @@
                     }
                 }
             }
+        })
+
+        listenBboxClear(bboxesElement)
+    }
+
+    const listenBboxClear = (bboxesElement) => {
+        const bboxesFileName = document.getElementById("bboxesFileName")
+
+        document.getElementById("clearBboxFile").addEventListener("click", () => {
+            const hasImported = hasImportedBbox()
+
+            if (bboxesElement.files.length === 0 && hasImported === false) {
+                showToast("当前没有已选择的标注框文件")
+
+                return
+            }
+
+            bboxesElement.value = ""
+            bboxesFileName.textContent = "未选择文件"
+
+            if (hasImported === true) {
+                pushBboxSnapshot()
+            }
+
+            const removed = removeImportedBboxes()
+
+            if (removed > 0) {
+                currentBbox = null
+                document.body.style.cursor = "default"
+            }
+
+            showToast(removed > 0
+                ? `已清除标注框文件，移除 ${removed} 个导入标注`
+                : "已清除标注框文件")
+        })
+
+        document.getElementById("clearAllBboxes").addEventListener("click", () => {
+            if (hasAnyBbox() === false) {
+                showToast("当前没有已标注的标注框")
+
+                return
+            }
+
+            confirmDialog("确定清除所有图片上的全部标注框吗？清除后无法撤销。", {
+                title: "清除所有标注框",
+                confirmText: "清除"
+            }).then((confirmed) => {
+                if (confirmed === false) {
+                    return
+                }
+
+                resetBboxes()
+                undoStack = []
+                redoStack = []
+                currentBbox = null
+                document.body.style.cursor = "default"
+                // 标注已全部清空，文件选择也一并复位为未选择
+                document.getElementById("bboxes").value = ""
+                document.getElementById("bboxesFileName").textContent = "未选择文件"
+                document.getElementById("bboxInformation").innerHTML = ""
+                showToast("已清除所有标注框")
+            })
         })
     }
 
@@ -1589,6 +1653,7 @@
                                         width: Math.floor(width),
                                         height: Math.floor(height),
                                         marked: false,
+                                        imported: true,
                                         class: className
                                     })
 
@@ -1624,6 +1689,7 @@
                                         width: parseInt(bndBoxMaxX) - parseInt(bndBoxX),
                                         height: parseInt(bndBoxMaxY) - parseInt(bndBoxY),
                                         marked: false,
+                                        imported: true,
                                         class: className
                                     })
 
@@ -1692,6 +1758,7 @@
                             width: bboxWidth,
                             height: bboxHeight,
                             marked: false,
+                            imported: true,
                             class: className
                         })
 
@@ -1726,6 +1793,48 @@
         }
 
         return false
+    }
+
+    // 是否存在由标注文件导入的框（区别于手动画的框）
+    const hasImportedBbox = () => {
+        for (let imageName in bboxes) {
+            for (let className in bboxes[imageName]) {
+                for (let i = 0; i < bboxes[imageName][className].length; i++) {
+                    if (bboxes[imageName][className][i].imported === true) {
+                        return true
+                    }
+                }
+            }
+        }
+
+        return false
+    }
+
+    // 删除由标注文件导入的框，保留手动标注，返回移除数量
+    const removeImportedBboxes = () => {
+        let removed = 0
+
+        for (let imageName in bboxes) {
+            const imageBboxes = bboxes[imageName]
+
+            for (let className in imageBboxes) {
+                const kept = imageBboxes[className].filter((bbox) => bbox.imported !== true)
+
+                removed += imageBboxes[className].length - kept.length
+
+                if (kept.length > 0) {
+                    imageBboxes[className] = kept
+                } else {
+                    delete imageBboxes[className]
+                }
+            }
+
+            if (Object.keys(imageBboxes).length === 0) {
+                delete bboxes[imageName]
+            }
+        }
+
+        return removed
     }
 
     const listenBboxSave = () => {

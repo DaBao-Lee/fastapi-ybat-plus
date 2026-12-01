@@ -14,7 +14,7 @@ form {
 
 hr {
   width: 100%;
-  margin: 14px 0;
+  margin: 8px 0;
 }
 
 .container {
@@ -75,10 +75,9 @@ hr {
   white-space: nowrap;
 }
 
-#images,
-#bboxes {
+#images {
   width: 175px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 /* 勾选项一行，「保存 YOLO」按钮另起一行 */
@@ -87,7 +86,7 @@ hr {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin: 24px 0 12px;
+  margin: 16px 0 8px;
 }
 
 .save-option {
@@ -106,7 +105,7 @@ hr {
   position: relative;
   display: inline-flex;
   align-items: center;
-  margin-top: 12px;
+  margin-top: 8px;
   /* 长提示在窄窗口下不越出左栏，超出时由名称 span 省略 */
   max-width: 100%;
 }
@@ -160,19 +159,64 @@ hr {
 
 /* 视频行单独占一行，与上方文件选择保持间距 */
 .video-file-row {
-  margin-top: 8px;
-  margin-bottom: 8px;
+  margin-top: 18px;
+  margin-bottom: 12px;
 }
 
 #bboxes {
-  width: 150px;
+  width: 100%;
+}
+
+/* 标注框文件行：清除按钮紧跟文件选择右侧，窄窗口时文件框先收缩 */
+.bbox-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.bbox-file-row label {
+  flex: none;
+}
+
+/* 两个清除按钮打包，窄窗口换行时保持在同一行 */
+.bbox-file-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.bbox-file-picker {
+  margin-top: 0;
+  flex: 1 1 80px;
+  min-width: 80px;
+  max-width: 175px;
+  font-size: 13.33px;
+}
+
+/* 按钮与文件名间距略收，1280 宽度也能完整显示「未选择文件」 */
+.bbox-file-picker .file-picker-face {
+  gap: 4px;
+}
+
+.bbox-file-row input[type="button"] {
+  flex: none;
+  width: 80px;
+  margin-right: 6px;
+}
+
+/* 最后一个按钮右侧不再留白，把宽度让给文件名 */
+.bbox-file-row-actions input[type="button"]:last-child {
+  margin-right: 0;
 }
 
 #imageList,
 #classList {
   width: 100%;
-  margin-top: 12px;
-  margin-bottom: 12px;
+  margin-top: 10px;
+  margin-bottom: 10px;
   height: 23%;
 }
 
@@ -180,26 +224,43 @@ hr {
 @media (max-height: 800px) {
   #imageList,
   #classList {
-    height: 19%;
+    height: 16.5%;
   }
 }
 
-/* 高窗口让两个列表多占一些，避免底部大片留白 */
-@media (min-height: 1000px) {
+/* 更矮的窗口继续压缩，避免出现上下滚动条 */
+@media (max-height: 720px) {
   #imageList,
   #classList {
-    height: 29%;
+    height: 14.5%;
+  }
+}
+
+/* 窄窗口保存选项会换行，列表略收一些保证 900 高度不溢出 */
+@media (max-width: 1279px) and (min-height: 801px) {
+  #imageList,
+  #classList {
+    height: 20%;
+  }
+}
+
+/* 宽屏高窗口让两个列表多占一些，避免底部大片留白；窄窗口保存选项会换行，
+   仍用 23% 以保证 1000 高度不溢出 */
+@media (min-height: 1000px) and (min-width: 1280px) {
+  #imageList,
+  #classList {
+    height: 26%;
   }
 }
 
 #imageSearch {
-  margin-top: 14px;
-  width: 100px;
+  margin-top: 10px;
+  width: 80px;
 }
 
 #imageIndex {
   width: 40px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 #clearImages {
@@ -212,13 +273,14 @@ hr {
   width: 100%;
 }
 
-#saveBboxes{
+#saveBboxes {
   flex: 0 0 100%;
   width: 100%;
-  height: 30px;
+  height: 38px;
+  margin-top: 6px;
 }
 
-#deleteImage{
+#deleteImage {
   margin-left: 6px;
 }
 
@@ -226,8 +288,8 @@ hr {
 #currentImageName {
   /* 固定高度：长文件名出现横向滚动条时不再把下方面板顶下去 */
   width: 100%;
-  height: 22px;
-  margin-top: 14px;
+  height: 35px;
+  margin-top: 10px;
   line-height: 22px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -571,7 +633,9 @@ hr {
   overflow: hidden;
   opacity: 0;
   transform: translateX(16px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .toast.is-show {

@@ -103,15 +103,38 @@
           <div id="bboxInformation"></div>
           <hr />
 
-          <label for="bboxes">标注框:</label>
-          <input
-            type="file"
-            id="bboxes"
-            name="bboxes[]"
-            accept="text/plain, application/zip"
-            disabled
-            multiple
-          />
+          <div class="bbox-file-row">
+            <label for="bboxes">标注框:</label>
+            <span class="file-picker bbox-file-picker">
+              <input
+                type="file"
+                id="bboxes"
+                name="bboxes[]"
+                accept="text/plain, application/zip"
+                class="file-picker-input"
+                disabled
+                multiple
+              />
+              <span class="file-picker-face">
+                <span class="file-picker-button">选择文件</span>
+                <span class="file-picker-name" id="bboxesFileName">未选择文件</span>
+              </span>
+            </span>
+            <span class="bbox-file-row-actions">
+              <input
+                type="button"
+                id="clearBboxFile"
+                value="清除文件"
+                title="清除已选择的标注框文件，并删除由该文件导入的标注"
+              />
+              <input
+                type="button"
+                id="clearAllBboxes"
+                value="清空标注"
+                title="清除所有图片上已经标注的标注框"
+              />
+            </span>
+          </div>
           <div class="save-yolo-row">
             <label class="save-option" for="saveImageWithLabel">
               <input type="checkbox" id="saveImageWithLabel" checked />
