@@ -869,6 +869,7 @@
         }
 
         updateImageIndexInfo() // 追加后即使不切图，总数也要立刻反映新列表
+        updateAutoLabelButtonState() // 首次加载图片后让标注按钮转为可用
 
         let async = newImageNames.length
         let failedCount = 0
@@ -2277,9 +2278,11 @@
         const autoLabelButton = document.getElementById("autoLabelButton")
         const autoLabelAllButton = document.getElementById("autoLabelAllButton")
 
+        // 没有加载图片时标注按钮不可用，避免点出无意义的请求
+        const hasImages = Object.keys(images).length > 0
         const hasWeight = weightsSelect.value !== ""
         const hasClasses = Object.keys(classes).length > 0
-        const isReady = hasWeight && hasClasses && isWarmingUp === false
+        const isReady = hasImages && hasWeight && hasClasses && isWarmingUp === false
             && isVlmBatchRunning === false && isSingleLabelRunning === false
 
         // 批量运行中当前图按钮禁用，全部图片按钮保持可点（用于停止）

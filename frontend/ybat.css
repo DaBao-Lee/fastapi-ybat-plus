@@ -159,7 +159,7 @@ hr {
 
 /* 视频行单独占一行，与上方文件选择保持间距 */
 .video-file-row {
-  margin-top: 18px;
+  margin-top: 15px;
   margin-bottom: 12px;
 }
 
