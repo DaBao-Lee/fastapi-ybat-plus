@@ -81,7 +81,7 @@ hr {
   margin-top: 10px;
 }
 
-/* 保存 YOLO 与「同时保存图片」勾选保持在同一行 */
+/* 勾选项一行，「保存 YOLO」按钮另起一行 */
 .save-yolo-row {
   display: flex;
   flex-wrap: wrap;
@@ -90,11 +90,15 @@ hr {
   margin: 24px 0 12px;
 }
 
-.save-with-image {
+.save-option {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+}
+
+.save-keep-unlabeled {
+  white-space: normal;
 }
 
 /* 自定义文件选择外观：文件输入控件透明覆盖，文本由 face 显示 */
@@ -209,7 +213,8 @@ hr {
 }
 
 #saveBboxes{
-  width: 60%;
+  flex: 0 0 100%;
+  width: 100%;
   height: 30px;
 }
 

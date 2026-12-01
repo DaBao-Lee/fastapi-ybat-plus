@@ -1729,6 +1729,9 @@
     }
 
     const listenBboxSave = () => {
+        const saveImageWithLabel = document.getElementById("saveImageWithLabel")
+        const keepUnlabeledImages = document.getElementById("keepUnlabeledImages")
+
         document.getElementById("saveBboxes").addEventListener("click", () => {
             if (currentVideo !== null) {
                 exportVideoLabels()
@@ -1736,16 +1739,19 @@
                 return
             }
 
-            if (!hasAnyBbox()) {
+            const withImages = saveImageWithLabel.checked
+            const keepUnlabeled = keepUnlabeledImages.checked
+
+            // 只有勾选保留无标签图片时才允许纯负样本保存
+            if (!hasAnyBbox() && !(keepUnlabeled && Object.keys(images).length > 0)) {
                 showToast("还没有标注，无法保存 YOLO 标注", "warning")
 
                 return
             }
 
-            const withImages = document.getElementById("saveImageWithLabel").checked
             const zip = new JSZip()
 
-            for (let imageName in bboxes) {
+            for (let imageName in images) {
                 const image = images[imageName]
 
                 if (typeof image === "undefined") {
@@ -1757,10 +1763,11 @@
                 name[name.length - 1] = "txt"
 
                 const result = []
+                const imageBboxes = bboxes[imageName] || {}
 
-                for (let className in bboxes[imageName]) {
-                    for (let i = 0; i < bboxes[imageName][className].length; i++) {
-                        const bbox = clampBbox(bboxes[imageName][className][i], image.width, image.height)
+                for (let className in imageBboxes) {
+                    for (let i = 0; i < imageBboxes[className].length; i++) {
+                        const bbox = clampBbox(imageBboxes[className][i], image.width, image.height)
 
                         if (bbox === null) {
                             continue
@@ -1776,14 +1783,14 @@
                     }
                 }
 
-                // 同时保存图片时只保留有标签的图片，无标签的连图片一起丢弃
-                if (withImages && result.length === 0) {
+                // 无标签图片默认连图带标注一起丢弃，勾选保留时写出空标签文件
+                if (result.length === 0 && !keepUnlabeled) {
                     continue
                 }
 
                 zip.file(name.join("."), result.join("\n"))
 
-                if (withImages) {
+                if (withImages && image.meta) {
                     zip.file(imageName, image.meta)
                 }
             }
