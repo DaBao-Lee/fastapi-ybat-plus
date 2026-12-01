@@ -1,8 +1,0 @@
-well
-guardrail
-warning_pole
-traffic_cone
-crash_barrel
-speed_bump
-trash_can
-plastic_water_barrier
