@@ -167,7 +167,7 @@ hr {
   width: 100%;
 }
 
-/* 标注框文件行：清除按钮紧跟文件选择右侧，窄窗口时文件框先收缩 */
+/* 标注框文件行：清除按钮紧跟文件选择右侧，窄窗口时按钮组整体折到下一行 */
 .bbox-file-row {
   display: flex;
   flex-wrap: wrap;
@@ -180,12 +180,14 @@ hr {
   flex: none;
 }
 
-/* 两个清除按钮打包，窄窗口换行时保持在同一行 */
+/* 三个清除按钮打包，窄窗口时整组折行，极限宽度下组内按钮再折行避免被裁 */
 .bbox-file-row-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .bbox-file-picker {
@@ -201,9 +203,10 @@ hr {
   gap: 4px;
 }
 
+/* 按钮宽度随标签文字自适应，6 个汉字的标签也能完整显示 */
 .bbox-file-row input[type="button"] {
   flex: none;
-  width: 80px;
+  width: auto;
   margin-right: 6px;
 }
 

@@ -1555,6 +1555,27 @@
                 : "已清除标注框文件")
         })
 
+        document.getElementById("clearCurrentBboxes").addEventListener("click", () => {
+            if (currentImage === null) {
+                showToast("当前没有打开的图片")
+
+                return
+            }
+
+            if (hasCurrentImageBboxes() === false) {
+                showToast("当前图片没有已标注的标注框")
+
+                return
+            }
+
+            pushBboxSnapshot()
+            delete bboxes[currentImage.name]
+            currentBbox = null
+            document.body.style.cursor = "default"
+            document.getElementById("bboxInformation").innerHTML = ""
+            showToast("已清除当前图片的标注框")
+        })
+
         document.getElementById("clearAllBboxes").addEventListener("click", () => {
             if (hasAnyBbox() === false) {
                 showToast("当前没有已标注的标注框")
@@ -1790,6 +1811,27 @@
                 if (bboxes[imageName][className].length > 0) {
                     return true
                 }
+            }
+        }
+
+        return false
+    }
+
+    // 当前显示的图片上是否有标注框
+    const hasCurrentImageBboxes = () => {
+        if (currentImage === null) {
+            return false
+        }
+
+        const imageBboxes = bboxes[currentImage.name]
+
+        if (imageBboxes === undefined) {
+            return false
+        }
+
+        for (let className in imageBboxes) {
+            if (imageBboxes[className].length > 0) {
+                return true
             }
         }
 
