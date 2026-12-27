@@ -16,7 +16,7 @@ router = APIRouter()
 
 @router.get("/api/vlm/prompt")
 def read_vlm_prompt_text():
-    """返回根目录系统提示词，供面板只读展示。"""
+    """返回 backend 目录下的系统提示词，供面板只读展示。"""
     return PlainTextResponse(
         read_vlm_prompt(), headers={"Cache-Control": "no-store"}
     )

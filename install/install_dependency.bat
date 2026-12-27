@@ -12,7 +12,7 @@ if errorlevel 1 (
     echo [ERROR] Dependency installation failed. Read the pip output above.
 ) else (
     echo.
-    echo [OK] Dependencies installed. Now run start.bat to launch the app.
+    echo [OK] Dependencies installed. Now run start.bat in the parent folder to launch the app.
 )
 
 pause

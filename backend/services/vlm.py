@@ -21,7 +21,7 @@ from ..config import (
 
 
 def read_vlm_prompt() -> str:
-    """读取根目录系统提示词，缺失时补一份默认内容。"""
+    """读取 backend 目录下的系统提示词，缺失时补一份默认内容。"""
     if not VLM_PROMPT_PATH.is_file():
         VLM_PROMPT_PATH.write_text(DEFAULT_VLM_PROMPT, encoding="utf-8")
 

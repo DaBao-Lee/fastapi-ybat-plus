@@ -29,7 +29,8 @@ fastapi-ybat-plus/
 │   ├── routers/            # 接口路由：pages / weights / images / llama / videos / vlm
 │   ├── services/           # 业务逻辑：model_cache / detector / weights / images / videos / vlm
 │   ├── weights/            # 预置与页面上传的 .pt / .onnx、类名文件
-│   └── videos/             # 页面上传的视频（同名覆盖）
+│   ├── videos/             # 页面上传的视频（同名覆盖）
+│   └── vlm_prompt.txt      # 视觉大模型系统提示词
 ├── frontend/
 │   ├── ybat.html
 │   ├── ybat.css
@@ -38,12 +39,17 @@ fastapi-ybat-plus/
 │   ├── jszip.min.js
 │   ├── filesaver.min.js
 │   └── favicon.ico         # 站点图标（后端在 /favicon.ico 托管）
+├── install/
+│   ├── requirements.txt        # Python 依赖清单
+│   ├── install_dependency.bat  # Windows 双击安装依赖
+│   └── install_dependency.sh   # Linux/macOS 安装依赖
 ├── demo/                   # 示例图片与视频（可选）
-├── vlm_prompt.txt          # 视觉大模型系统提示词（缺失时后端自动生成）
-├── requirements.txt
-├── install_dependency.bat  # 双击安装 requirements.txt 里的依赖
-├── start.bat               # 双击启动后端，就绪后自动打开浏览器
-├── start_only_ybat.bat     # 双击直接用浏览器打开 frontend/ybat.html（无后端）
+├── start.bat               # Windows 开发启动，reload 开启，就绪后自动打开浏览器
+├── start_build.bat         # Windows 生产启动，单 worker，不开 reload
+├── start_only_ybat.bat     # Windows 直接用浏览器打开 frontend/ybat.html，无后端
+├── start.sh                # Linux/macOS 开发启动，支持 start / stop / restart
+├── start_build.sh          # Linux/macOS 生产启动，单 worker，不开 reload
+├── start_only_ybat.sh      # Linux/macOS 直接用浏览器打开 frontend/ybat.html，无后端
 └── README.md
 ```
 
@@ -51,15 +57,15 @@ fastapi-ybat-plus/
 
 ### 依赖安装
 
-Python 3.12（实测环境）。安装依赖：双击 `install_dependency.bat`，或手动执行：
+Python 3.12（实测环境）。Windows 双击 `install/install_dependency.bat`，Linux/macOS 执行 `./install/install_dependency.sh`，或手动执行：
 
 ```bash
-pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+python -m pip install -r install/requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-`install_dependency.bat` 内部用 `python -m pip` 调起与 `start.bat` 相同的 Python，执行前自动切到自身所在目录，结束后暂停并提示成功/失败，方便双击运行。
+两个安装脚本都会先切到 `install/` 目录再执行，调用与启动脚本一致的 Python，结束后提示成功或失败。Windows 版执行完会暂停，方便双击运行时查看输出。
 
-`requirements.txt` 已包含 `onnxruntime`（CPU 版），装完即可用 ONNX 推理；`torch` 由 `ultralytics` 自动安装，需要 GPU 时请自行安装与显卡匹配的 CUDA 版本 torch。
+`install/requirements.txt` 已包含 `onnxruntime`（CPU 版），装完即可用 ONNX 推理；`torch` 由 `ultralytics` 自动安装，需要 GPU 时请自行安装与显卡匹配的 CUDA 版本 torch。
 
 需要 ONNX CUDA 加速时，用 `onnxruntime-gpu` 覆盖 CPU 版（两者装在同一目录、只能保留一个，版本需与 CUDA / cuDNN 匹配）：
 
@@ -71,15 +77,19 @@ pip install --force-reinstall --no-deps onnxruntime-gpu -i https://pypi.tuna.tsi
 
 ### 启动
 
-首次先双击 `install_dependency.bat` 安装依赖。之后双击 `start.bat`：它会在**同一个窗口**里启动后端（等价于下列命令，不另开窗口），等 `/api/health` 就绪后直接用默认浏览器打开 `http://127.0.0.1:8000/ybat.html`。后端日志和报错都显示在这一个窗口（标题 `ybat backend`）里，按 Ctrl+C 或关闭窗口即停止；后端退出后窗口会停在 `Backend stopped` 提示，方便查看错误输出。
+首次先安装依赖。Windows 双击 `start.bat` 进入开发模式，uvicorn 默认开启 reload 方便改代码后自动生效；需要关闭 reload 的单 worker 生产模式时双击 `start_build.bat`。两者都在**同一个窗口**里启动后端，等 `/api/health` 就绪后直接用默认浏览器打开 `http://127.0.0.1:8000/ybat.html`。后端日志和报错都显示在这一个窗口里，按 Ctrl+C 或关闭窗口即停止；后端退出后窗口会停在 `Backend stopped` 提示，方便查看错误输出。这两个脚本支持通过 `APP_HOST`、`APP_PORT`、`APP_PYTHON` 环境变量覆盖默认配置。
+
+Linux/macOS 对应 `start.sh` 与 `start_build.sh`，同样支持 `APP_HOST`、`APP_PORT`、`APP_PYTHON`。`start.sh` 支持 `start`、`stop`、`restart` 三个命令，默认 `start`，以后台方式启动后端并把日志写到 `logs/backend.log`，同时递归清理 reload 子进程；`start_build.sh` 前台运行，保持单 worker 且不开 reload。桌面环境会自动打开标注页，无桌面环境时只打印访问地址。
+
+等价的手动后端启动命令：
 
 ```bash
 python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-只想做本地手动标注时，双击 `start_only_ybat.bat`，直接用默认浏览器打开 `frontend/ybat.html`（`file://`，不启动后端）。
+只想做本地手动标注时，Windows 双击 `start_only_ybat.bat`，Linux/macOS 执行 `./start_only_ybat.sh`，直接用默认浏览器打开 `frontend/ybat.html`，不启动后端。
 
-所有 bat 都会先切到自己所在目录再执行，从任意路径调用不受影响。对应两种打开方式：
+所有启动脚本都会先切到自己所在目录再执行，从任意路径调用不受影响。对应两种打开方式：
 
 - 后端托管（`http://127.0.0.1:8000`）：全部功能可用。
 - 直接打开 `frontend/ybat.html`（`file://`）：仅本地手动标注，标注工具面板只保留「快捷键」「已删除」页签，「视频:」不可用。
@@ -131,7 +141,7 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 6. 输出长度：通用服务固定 `max_tokens=2048`；返回空内容或 `finish_reason=length` 时按 2048 → 4096 → 8192 逐次翻倍重试，最多 3 次、单次上限 32768。标注完成的 toast 会显示重试次数、思考 tokens 与「输出可能截断」。
 
-7. 系统提示词：根目录 `vlm_prompt.txt`（缺失时自动生成，可在页面只读查看）。支持 `{{classes}}` 占位符注入类别列表，可选 `{{image_width}}` / `{{image_height}}` 注入发送图片的像素尺寸；模板没写类别占位符时，类别会自动附在提示词末尾。
+7. 系统提示词：后端读取 `backend/vlm_prompt.txt`，文件缺失时自动生成默认内容，页面可只读查看。支持 `{{classes}}` 占位符注入类别列表，可选 `{{image_width}}` / `{{image_height}}` 注入发送图片的像素尺寸；模板没写类别占位符时，类别会自动附在提示词末尾。
 
 8. 标注提示词：「提示词:」可上传 `.txt`，内容以「补充标注要求：」追加在系统提示词之后发送，系统提示词本身不变；不传或清空文件输入时不追加。该提示词对「当前图 / 全部图片 / 当前帧」的单图请求都生效。
 

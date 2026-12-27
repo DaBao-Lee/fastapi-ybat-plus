@@ -4286,7 +4286,7 @@
 
         if (protocol !== "http:" && protocol !== "https:") {
             showLocalModePanel()
-            showToast("本地模式：未检测到后端，仅提供手动标注与快捷键说明；需要自动标注请用 start.bat 启动后端")
+            showToast("本地模式：未检测到后端，仅提供手动标注与快捷键说明；需要自动标注请用 start.bat 或 start.sh 启动后端")
             showGestureToast()
             return
         }
