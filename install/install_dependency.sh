@@ -15,7 +15,7 @@ else
 fi
 
 if "$PYTHON" -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple; then
-    echo "[OK] 依赖安装完成。请在上级目录执行 ./start.sh 或 ./start_build.sh 启动后端。"
+    echo "[OK] 依赖安装完成。请在上级目录执行 ./start.sh 启动后端。"
 else
     echo "[ERROR] 依赖安装失败，请查看上方 pip 输出。" >&2
     exit 1

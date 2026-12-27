@@ -45,10 +45,8 @@ fastapi-ybat-plus/
 │   └── install_dependency.sh   # Linux/macOS 安装依赖
 ├── demo/                   # 示例图片与视频（可选）
 ├── start.bat               # Windows 开发启动，reload 开启，就绪后自动打开浏览器
-├── start_build.bat         # Windows 生产启动，单 worker，不开 reload
 ├── start_only_ybat.bat     # Windows 直接用浏览器打开 frontend/ybat.html，无后端
 ├── start.sh                # Linux/macOS 开发启动，支持 start / stop / restart
-├── start_build.sh          # Linux/macOS 生产启动，单 worker，不开 reload
 ├── start_only_ybat.sh      # Linux/macOS 直接用浏览器打开 frontend/ybat.html，无后端
 └── README.md
 ```
@@ -77,9 +75,9 @@ pip install --force-reinstall --no-deps onnxruntime-gpu -i https://pypi.tuna.tsi
 
 ### 启动
 
-首次先安装依赖。Windows 双击 `start.bat` 进入开发模式，uvicorn 默认开启 reload 方便改代码后自动生效；需要关闭 reload 的单 worker 生产模式时双击 `start_build.bat`。两者都在**同一个窗口**里启动后端，等 `/api/health` 就绪后直接用默认浏览器打开 `http://127.0.0.1:8000/ybat.html`。后端日志和报错都显示在这一个窗口里，按 Ctrl+C 或关闭窗口即停止；后端退出后窗口会停在 `Backend stopped` 提示，方便查看错误输出。这两个脚本支持通过 `APP_HOST`、`APP_PORT`、`APP_PYTHON` 环境变量覆盖默认配置。
+首次先安装依赖。Windows 双击 `start.bat`，在**同一个窗口**里启动后端（uvicorn 默认开启 reload，改代码后自动生效），等 `/api/health` 就绪后直接用默认浏览器打开 `http://127.0.0.1:8000/ybat.html`。后端日志和报错都显示在这一个窗口里，按 Ctrl+C 或关闭窗口即停止；后端退出后窗口会停在 `Backend stopped` 提示，方便查看错误输出。脚本支持通过 `APP_HOST`、`APP_PORT`、`APP_PYTHON` 环境变量覆盖默认配置。
 
-Linux/macOS 对应 `start.sh` 与 `start_build.sh`，同样支持 `APP_HOST`、`APP_PORT`、`APP_PYTHON`。`start.sh` 支持 `start`、`stop`、`restart` 三个命令，默认 `start`，以后台方式启动后端并把日志写到 `logs/backend.log`，同时递归清理 reload 子进程；`start_build.sh` 前台运行，保持单 worker 且不开 reload。桌面环境会自动打开标注页，无桌面环境时只打印访问地址。
+Linux/macOS 对应 `start.sh`，同样支持 `APP_HOST`、`APP_PORT`、`APP_PYTHON`。`start.sh` 支持 `start`、`stop`、`restart` 三个命令，默认 `start`，以后台方式启动后端并把日志写到 `logs/backend.log`，同时递归清理 reload 子进程。桌面环境会自动打开标注页，无桌面环境时只打印访问地址。
 
 等价的手动后端启动命令：
 

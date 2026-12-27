@@ -6,7 +6,7 @@ REM opens the annotation page once /api/health responds, then exits. The
 REM backend runs in the foreground, so Ctrl+C or closing the window stops it
 REM and any error output stays visible.
 REM Development mode (uvicorn --reload). Run install\install_dependency.bat
-REM first if dependencies are missing, or start_build.bat for production mode.
+REM first if dependencies are missing.
 REM Environment overrides: APP_HOST / APP_PORT / APP_PYTHON.
 REM The script switches to its own folder, so it works from any directory.
 
